@@ -1,5 +1,11 @@
 /* Lunna Dias: movimento com a biblioteca Motion (motion.dev). Sem JavaScript, ou com
    "reduzir movimento" ligado no aparelho, a página inteira continua visível e utilizável. */
+/* Cole aqui os dados das contas gratuitas (passo a passo no Readme.txt). Vazio = continua no FormSubmit. */
+const FORMULARIOS = {
+  brevo: '',     // e-books: endereço do formulário no Brevo, começa com https:// e tem sibforms.com
+  web3forms: '', // contato: chave de acesso do Web3Forms
+};
+
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const M = window.Motion;
@@ -23,39 +29,6 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && menu?.classList.contains('aberto')) { fecha(); abre.focus(); } });
   document.addEventListener('click', e => { if (!e.target.closest('.topo')) menu && fecha(); });
 
-  /* abertura: a peça roxa do logo fica atrás da Lunna e cresce até virar a próxima seção */
-  const abertura = $('.abertura');
-  if (abertura) {
-    const palco = $('.palco'), svg = $('.peca'), peca = $('path', svg), figura = $('.figura'), texto = $('.abertura-texto');
-    const C = [812, 288]; // ponto cheio da peça, de onde ela cresce
-    let x0, y0, e0, e1, alvo = 0, agora = 0, entrada = calmo ? 1 : 0, vivo = false;
-    const mede = () => {
-      const W = palco.clientWidth, H = palco.clientHeight, w = figura.offsetWidth, h = figura.offsetHeight;
-      const cel = W <= 900;
-      x0 = figura.offsetLeft + w * (cel ? .42 : .4); y0 = H - h * (cel ? .68 : .7);
-      const par = $('p', texto), livre = x0 - par.offsetLeft - par.offsetWidth - 28; // a peça nunca encosta no texto
-      e0 = cel ? h * .98 / 290 : Math.min(h * .95 / 290, livre / 203);
-      e1 = Math.hypot(Math.max(x0, W - x0), Math.max(y0, H - y0)) / 44;
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); desenha();
-    };
-    const desenha = () => {
-      const p = Math.max(0, Math.min(1, (agora - .04) / .58));
-      const k = e0 * entrada * Math.pow(e1 / e0, p * p * (3 - 2 * p));
-      peca.setAttribute('transform', `translate(${x0} ${y0}) rotate(${(1 - entrada) * -50 - p * 24}) scale(${Math.max(k, .001)}) translate(${-C[0]} ${-C[1]})`);
-      const t = Math.min(1, agora / .3), f = Math.max(0, Math.min(1, (agora - .14) / .4));
-      texto.style.opacity = 1 - t; texto.style.visibility = t >= 1 ? 'hidden' : ''; texto.style.transform = `translateY(${-60 * t}px)`;
-      if (entrada === 1) figura.style.transform = `translateY(${f * f * 108}%) scale(${1 + agora * .12})`;
-    };
-    const quadro = () => { agora += (alvo - agora) * .16; if (Math.abs(alvo - agora) < .0004) { agora = alvo; vivo = false; } desenha(); if (vivo) requestAnimationFrame(quadro); };
-    mede(); new ResizeObserver(mede).observe(palco); figura.addEventListener('load', mede);
-    if (!calmo) {
-      M.scroll(p => { alvo = p; if (!vivo) { vivo = true; requestAnimationFrame(quadro); } }, { target: abertura, offset: ['start start', 'end end'] });
-      M.animate(0, 1, { type: 'spring', visualDuration: .9, bounce: .25, delay: .1, onUpdate: v => { entrada = v; desenha(); }, onComplete: () => { entrada = 1; desenha(); } });
-      M.animate('h1 i', { y: ['110%', '0%'] }, { duration: 1, ease: saida, delay: M.stagger(.09, { startDelay: .15 }) });
-      M.animate(figura, { y: ['30%', '0%'] }, { type: 'spring', visualDuration: .8, bounce: .12, delay: .2 });
-    }
-  }
-
   if (!calmo) {
     /* frase de apresentação acende palavra por palavra, no ritmo da leitura */
     const leitura = $('.leitura');
@@ -64,7 +37,7 @@
       leitura.setAttribute('aria-label', palavras.join(' '));
       leitura.innerHTML = palavras.map(p => `<span aria-hidden="true">${p}</span>`).join(' ');
       const s = [...leitura.children];
-      M.scroll(p => s.forEach((e, i) => { e.style.opacity = .3 + .7 * Math.max(0, Math.min(1, p * (s.length + 4) - i)); }), { target: leitura, offset: ['start 0.85', 'end 0.5'] });
+      M.scroll(p => s.forEach((e, i) => { e.style.opacity = .25 + .75 * Math.max(0, Math.min(1, p * (s.length + 4) - i)); }), { target: leitura, offset: ['start 0.85', 'end 0.5'] });
     }
     /* profundidade ligada à rolagem */
     const liga = (el, quadros, alvo, offset = ['start end', 'end start']) => { if (el) M.scroll(M.animate(el, quadros, { ease: 'linear' }), { target: alvo || el, offset }); };
@@ -140,21 +113,44 @@
     cinema.addEventListener('close', () => { $('.tela', cinema).innerHTML = ''; });
   }
 
-  /* formulários: enviam sem sair da página; se falhar, cai no envio comum */
-  const libera = () => $$('.baixar').forEach(a => { a.hidden = false; });
-  const formulario = (id, ok, depois) => $(id)?.addEventListener('submit', async e => {
+  /* formulários: a configuração fica em FORMULARIOS, no topo do arquivo */
+  const abriu = Date.now(), libera = () => $$('.baixar').forEach(a => { a.hidden = false; });
+  /* robô preenche o campo escondido ou envia rápido demais */
+  const robo = f => f.elements.site.value !== '' || Date.now() - abriu < 3000;
+  const manda = async (url, dados) => {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(dados) });
+    const j = await r.json(); if (!r.ok || String(j.success) !== 'true') throw 0;
+  };
+  const formulario = (id, ok, envia) => $(id)?.addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target, aviso = $('.aviso', f), b = $('button', f);
     if (!noAr) { aviso.textContent = 'Esta é uma prévia: o envio e os downloads funcionam só no site publicado.'; return; }
+    if (robo(f)) { aviso.textContent = 'Não deu para enviar. Aguarde alguns segundos e tente de novo.'; return; }
     b.disabled = true; aviso.textContent = 'Enviando...';
-    try {
-      const dados = Object.fromEntries(new FormData(f)); delete dados._next;
-      const r = await fetch(f.action.replace('.co/', '.co/ajax/'), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(dados) });
-      const j = await r.json(); if (!r.ok || String(j.success) !== 'true') throw 0;
-      aviso.textContent = ok; f.reset(); depois?.();
-    } catch { aviso.textContent = ''; f.submit(); }
+    const dados = Object.fromEntries(new FormData(f)); delete dados.site;
+    try { if (await envia(dados, aviso) !== false) { aviso.textContent = ok; f.reset(); } }
+    catch { aviso.textContent = 'Não consegui enviar agora. Tente de novo ou chame no WhatsApp (63) 99241-2070.'; }
     b.disabled = false;
   });
-  formulario('#form-ebooks', 'E-mail recebido. Os três e-books estão liberados!', libera);
-  formulario('#form-contato', 'Mensagem enviada. Obrigada pelo contato, logo responderei!');
+  const reserva = dados => manda('https://formsubmit.co/ajax/' + ['eu', 'lunnadias.com.br'].join('@'), dados);
+
+  formulario('#form-ebooks', 'E-mail recebido. Os três e-books estão liberados!', async dados => {
+    if (!FORMULARIOS.brevo) { await reserva(dados); return libera(); }
+    /* Brevo: guarda o contato na lista e envia o e-mail de confirmação; o link dele abre emailRecebido.html */
+    const f = document.createElement('form'); f.method = 'post'; f.action = FORMULARIOS.brevo; f.hidden = true;
+    Object.entries({ EMAIL: dados.email, email_address_check: '', locale: 'pt' }).forEach(([name, value]) => f.append(Object.assign(document.createElement('input'), { name, value })));
+    document.body.append(f); f.submit(); return false;
+  });
+
+  const contato = $('#form-contato');
+  if (contato && noAr && FORMULARIOS.web3forms) {
+    /* verificação "não sou um robô" do hCaptcha, incluída no plano gratuito do Web3Forms */
+    const c = Object.assign(document.createElement('div'), { className: 'h-captcha' }); c.dataset.captcha = 'true'; c.dataset.theme = 'dark'; $('button', contato).before(c);
+    document.head.append(Object.assign(document.createElement('script'), { src: 'https://web3forms.com/client/script.js', async: true }));
+  }
+  formulario('#form-contato', 'Mensagem enviada. Obrigada pelo contato, logo responderei!', async (dados, aviso) => {
+    if (!FORMULARIOS.web3forms) return reserva(dados);
+    if (!dados['h-captcha-response']) { aviso.textContent = 'Marque a caixa "sou humano" antes de enviar.'; return false; }
+    await manda('https://api.web3forms.com/submit', { access_key: FORMULARIOS.web3forms, from_name: 'Site Lunna Dias', ...dados });
+  });
 })();
