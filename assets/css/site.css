@@ -26,7 +26,7 @@ button,input,textarea{font:inherit;color:inherit}
 .botao:hover{background:var(--rubi);border-color:var(--rubi);color:#fff}
 .botao.vazado{background:transparent;color:var(--tinta)}.botao.vazado:hover{background:var(--tinta);border-color:var(--tinta);color:#fff}
 .botao.claro{background:#fff;border-color:#fff;color:var(--tinta)}.botao.claro:hover{background:var(--agua);border-color:var(--agua)}
-.botao.pequeno{min-height:46px;padding:8px 18px;border-radius:13px;font-size:1rem}
+.botao.pequeno{white-space:nowrap;flex:none;min-height:46px;padding:8px 18px;border-radius:13px;font-size:1rem}
 .botao[disabled]{opacity:.6;cursor:wait}
 
 /* topo */
@@ -36,7 +36,7 @@ button,input,textarea{font:inherit;color:inherit}
 .menu a{padding:10px 11px;border-radius:10px;text-decoration:none;font-weight:550;font-size:1rem}
 .menu a:hover{background:#f1e9fa}
 .so-celular,.abre-menu{display:none}
-@media(max-width:1120px){
+@media(max-width:1240px){
   .topo .botao{margin-left:auto}
   .abre-menu{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 14px;border:0;border-radius:13px;background:#f1e9fa;font-weight:650;cursor:pointer;position:relative}
   .abre-menu span{position:absolute;left:14px;width:18px;height:2.5px;border-radius:2px;background:currentColor;transition:transform .35s var(--sai)}
