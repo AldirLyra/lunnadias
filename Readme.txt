@@ -7,7 +7,6 @@ index.html            página principal
 artigo1..3.html       artigos do blog
 thanks.html           confirmação do antigo formulário de contato
 emailRecebido.html    página de download dos e-books, destino do e-mail de confirmação do Brevo
-assets/js/cena.js     abertura em 3D (biblioteca three.js r179)
 assets/js/site.js     animações (biblioteca Motion 15.0.3) e formulários
 img/                  material original da cliente, não é usado pelas páginas
 ebooks/               PDFs para download

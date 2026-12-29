@@ -41,15 +41,16 @@ const FORMULARIOS = {
     }
     /* profundidade ligada à rolagem */
     const liga = (el, quadros, alvo, offset = ['start end', 'end start']) => { if (el) M.scroll(M.animate(el, quadros, { ease: 'linear' }), { target: alvo || el, offset }); };
+    liga($('.poster'), { y: ['0%', '12%'], opacity: [1, .35] }, $('.abertura'), ['start start', 'end start']);
     liga($('.palestras-fundo'), { y: ['-5%', '5%'] }, $('.palestras'));
-    liga($('.consultorias>img'), { y: ['22%', '0%'] }, $('.consultorias'), ['start end', 'end end']);
-    liga($('.contato-chamada img'), { y: ['30%', '0%'] }, $('.contato-chamada'), ['start end', 'end end']);
-    liga($('.midia>img'), { y: ['25%', '0%'] }, $('.midia'), ['start end', 'end end']);
+    liga($('.consultorias>img'), { y: ['8%', '0%'] }, $('.consultorias'), ['start end', 'end end']);
+    liga($('.contato-chamada img'), { y: ['8%', '0%'] }, $('.contato-chamada'), ['start end', 'end end']);
+    liga($('.midia>img'), { y: ['8%', '0%'] }, $('.midia'), ['start end', 'end end']);
     const fila = $('.turmas div');
     if (fila) { M.scroll(p => { fila.style.transform = `translateX(${-p * Math.max(0, fila.scrollWidth - innerWidth)}px)`; }, { target: $('.turmas'), offset: ['start end', 'end start'] }); }
-    /* as capas se abrem em leque quando aparecem */
+    /* as capas sobem uma depois da outra quando aparecem */
     const capas = $$('.ebooks .capas img');
-    if (capas.length) M.inView('.ebooks .capas', () => { M.animate(capas, { rotate: [-9, 0], y: [50, 0] }, { ...mola, delay: M.stagger(.08) }); }, { amount: .35 });
+    if (capas.length) M.inView('.ebooks .capas', () => { M.animate(capas, { opacity: [0, 1], y: [30, 0] }, { ...mola, delay: M.stagger(.08) }); }, { amount: .35 });
     M.press('.botao', el => { M.animate(el, { scale: .96 }, { type: 'spring', stiffness: 900, damping: 40 }); return () => M.animate(el, { scale: 1 }, { type: 'spring', stiffness: 500, damping: 18 }); });
   }
 
