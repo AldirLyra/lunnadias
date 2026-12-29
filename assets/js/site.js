@@ -41,16 +41,46 @@ const FORMULARIOS = {
     }
     /* profundidade ligada à rolagem */
     const liga = (el, quadros, alvo, offset = ['start end', 'end start']) => { if (el) M.scroll(M.animate(el, quadros, { ease: 'linear' }), { target: alvo || el, offset }); };
-    liga($('.poster'), { y: ['0%', '12%'], opacity: [1, .35] }, $('.abertura'), ['start start', 'end start']);
+    const [f1, f2, f3] = $$('.foto'), [t1, t2, t3] = $$('.fala');
+    if (f3) {
+      const faixa = (p, a, b) => { const t = Math.max(0, Math.min(1, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const texto = (el, v, y) => { el.style.opacity = v; el.style.visibility = v < .02 ? 'hidden' : 'visible'; el.style.transform = `translateY(${y}px)`; };
+      M.scroll(p => {
+        const a = faixa(p, .24, .4), b = faixa(p, .7, .86);
+        f1.style.transform = `scale(${1 + p * .3})`; f2.style.transform = `scale(${1.14 - faixa(p, .1, .7) * .14})`; f3.style.transform = `scale(${1.14 - faixa(p, .55, 1) * .14})`;
+        f1.style.opacity = 1 - faixa(p, .1, .28); f2.style.opacity = a * (1 - faixa(p, .56, .74)); f3.style.opacity = b;
+        const s1 = faixa(p, .08, .24), e2 = faixa(p, .28, .42), s2 = faixa(p, .56, .68), e3 = faixa(p, .72, .88);
+        texto(t1, 1 - s1, -50 * s1); texto(t2, e2 * (1 - s2), 50 * (1 - e2) - 50 * s2); texto(t3, e3, 50 * (1 - e3));
+      }, { target: $('.abertura'), offset: ['start start', 'end end'] });
+    }
+    /* a foto da palestra abre até ocupar a tela */
+    liga($('.palestras-fundo'), { clipPath: ['inset(14% 9% 14% 9% round 40px)', 'inset(0% 0% 0% 0% round 0px)'] }, $('.palestras'), ['start 0.9', 'start 0.1']);
     liga($('.palestras-fundo'), { y: ['-5%', '5%'] }, $('.palestras'));
-    liga($('.consultorias>img'), { y: ['8%', '0%'] }, $('.consultorias'), ['start end', 'end end']);
-    liga($('.contato-chamada img'), { y: ['8%', '0%'] }, $('.contato-chamada'), ['start end', 'end end']);
-    liga($('.midia>img'), { y: ['8%', '0%'] }, $('.midia'), ['start end', 'end end']);
+    liga($('.consultorias>img'), { y: ['24%', '0%'] }, $('.consultorias'), ['start end', 'end end']);
+    liga($('.contato-chamada img'), { y: ['24%', '0%'] }, $('.contato-chamada'), ['start end', 'end end']);
+    liga($('.midia>img'), { y: ['24%', '0%'] }, $('.midia'), ['start end', 'end end']);
     const fila = $('.turmas div');
     if (fila) { M.scroll(p => { fila.style.transform = `translateX(${-p * Math.max(0, fila.scrollWidth - innerWidth)}px)`; }, { target: $('.turmas'), offset: ['start end', 'end start'] }); }
-    /* as capas sobem uma depois da outra quando aparecem */
-    const capas = $$('.ebooks .capas img');
-    if (capas.length) M.inView('.ebooks .capas', () => { M.animate(capas, { opacity: [0, 1], y: [30, 0] }, { ...mola, delay: M.stagger(.08) }); }, { amount: .35 });
+    /* entradas: cada grupo aparece em sequência quando chega na tela, uma vez só */
+    const entra = (itens, classe, passo = .08, quando = itens[0]) => {
+      if (!quando || quando.getBoundingClientRect().top < innerHeight * .9) return; // já visível: fica como está
+      itens.forEach((e, i) => { e.classList.add('espera'); e.style.setProperty('--d', (i * passo).toFixed(2) + 's'); });
+      M.inView(quando, () => { itens.forEach(e => { e.classList.remove('espera'); e.classList.add(classe); }); }, { margin: '0px 0px -14% 0px' });
+    };
+    $$('main h2:not(.leitura)').forEach(h => {
+      const palavras = h.textContent.trim().split(/\s+/); h.setAttribute('aria-label', palavras.join(' '));
+      h.innerHTML = palavras.map(p => `<span class="palavra" aria-hidden="true">${p}</span>`).join(' ');
+      entra([...h.children], 'sobe', .07, h);
+    });
+    ['.consultorias li', '.midia li', '.treinos-lista details, .linha-externa', '.rostos button', '.ebooks .capas li'].forEach(q => entra($$(q), 'sobe', .09));
+    $$('.feitos>div').forEach(e => entra([e], 'sobe'));
+    entra($$('.clientes li'), 'surge', .045);
+    $$('.eventos-grade span, .blog-grade span').forEach(e => entra([e], 'abre', 0, e.parentElement));
+    /* os números contam até o valor real */
+    $$('.feitos dt').forEach(e => {
+      const fim = e.textContent, n = parseInt(fim, 10); if (e.getBoundingClientRect().top < innerHeight) return;
+      M.inView(e, () => { M.animate(0, n, { duration: 1.5, ease: saida, onUpdate: v => { e.textContent = fim.replace(/\d+/, Math.round(v)); }, onComplete: () => { e.textContent = fim; } }); }, { margin: '0px 0px -14% 0px' });
+    });
     M.press('.botao', el => { M.animate(el, { scale: .96 }, { type: 'spring', stiffness: 900, damping: 40 }); return () => M.animate(el, { scale: 1 }, { type: 'spring', stiffness: 500, damping: 18 }); });
   }
 
