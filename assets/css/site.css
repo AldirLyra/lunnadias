@@ -76,6 +76,9 @@ p.fala{visibility:hidden;font-size:clamp(2.5rem,min(5.8vw,11svh),6.4rem);text-sh
   .fala-4{bottom:9svh;left:var(--lado);font-size:clamp(1.9rem,8.4vw,4rem)!important}
 }
 
+@media(max-aspect-ratio:4/5) and (max-height:700px){.fala-1{top:88px}.fala-1 h1{font-size:2.7rem}.fala-1 p{display:none}}
+@media(min-aspect-ratio:4/5) and (max-height:500px){.fala-1{top:auto;bottom:24px;translate:none;gap:12px}.fala-1 h1{font-size:2.5rem}.fala-1 p{font-size:.95rem;line-height:1.4}.fala-1 .vazado{display:none}}
+
 /* sobre */
 .sobre{background:#000;padding-block:var(--vao)}
 .faixa{padding-inline:var(--lado);max-width:1600px;margin-inline:auto}
