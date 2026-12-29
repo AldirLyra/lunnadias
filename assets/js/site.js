@@ -46,9 +46,9 @@ const FORMULARIOS = {
       const faixa = (p, a, b) => { const t = Math.max(0, Math.min(1, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
       const texto = (el, v, y) => { el.style.opacity = v; el.style.visibility = v < .02 ? 'hidden' : 'visible'; el.style.transform = `translateY(${y}px)`; };
       M.scroll(p => {
-        const a = faixa(p, .24, .4), b = faixa(p, .7, .86);
+        const a = faixa(p, .19, .38), b = faixa(p, .65, .84);
         f1.style.transform = `scale(${1 + p * .3})`; f2.style.transform = `scale(${1.14 - faixa(p, .1, .7) * .14})`; f3.style.transform = `scale(${1.14 - faixa(p, .55, 1) * .14})`;
-        f1.style.opacity = 1 - faixa(p, .1, .28); f2.style.opacity = a * (1 - faixa(p, .56, .74)); f3.style.opacity = b;
+        f1.style.opacity = 1 - faixa(p, .12, .32); f2.style.opacity = a * (1 - faixa(p, .58, .78)); f3.style.opacity = b;
         const s1 = faixa(p, .08, .24), e2 = faixa(p, .28, .42), s2 = faixa(p, .56, .68), e3 = faixa(p, .72, .88);
         texto(t1, 1 - s1, -50 * s1); texto(t2, e2 * (1 - s2), 50 * (1 - e2) - 50 * s2); texto(t3, e3, 50 * (1 - e3));
       }, { target: $('.abertura'), offset: ['start start', 'end end'] });
@@ -79,7 +79,10 @@ const FORMULARIOS = {
     /* os números contam até o valor real */
     $$('.feitos dt').forEach(e => {
       const fim = e.textContent, n = parseInt(fim, 10); if (e.getBoundingClientRect().top < innerHeight) return;
-      M.inView(e, () => { M.animate(0, n, { duration: 1.5, ease: saida, onUpdate: v => { e.textContent = fim.replace(/\d+/, Math.round(v)); }, onComplete: () => { e.textContent = fim; } }); }, { margin: '0px 0px -14% 0px' });
+      M.inView(e, () => {
+        let t0; const conta = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 1400); e.textContent = k === 1 ? fim : fim.replace(/\d+/, Math.round(n * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(conta); };
+        requestAnimationFrame(conta);
+      }, { margin: '0px 0px -14% 0px' });
     });
     M.press('.botao', el => { M.animate(el, { scale: .96 }, { type: 'spring', stiffness: 900, damping: 40 }); return () => M.animate(el, { scale: 1 }, { type: 'spring', stiffness: 500, damping: 18 }); });
   }
